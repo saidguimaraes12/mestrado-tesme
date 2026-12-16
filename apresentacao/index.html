@@ -386,12 +386,20 @@
 
     <!-- 3. Resultado -->
     <div id="cmp3" hidden>
-      <img src="../figuras/comparativo_real_vs_previsto.png" alt="Real versus previsto: perfil, Timestral e média">
+      <h3>Cada método contra o real</h3>
+      <img src="../figuras/comparativo_por_metodo.png" alt="Real versus previsto, um gráfico por método">
       <p class="legenda">
-        Linha preta: o que aconteceu. Na madrugada do dia 2, o equipamento esquecido ligado deixou o consumo
-        alto. O perfil (azul) não percebeu; o Timestral (laranja) <strong>percebeu sozinho</strong>, porque
-        lê a série "colada" e viu que a noite anterior terminou alta.
+        Linha preta: o que aconteceu nos 3 dias da competição. Linha colorida: o que cada método previu.
+        Na madrugada do dia 2, um equipamento esquecido ligado deixou o consumo alto: o perfil médio não percebeu,
+        mas o Timestral <strong>percebeu sozinho</strong>, porque lê a série "colada" e viu que a noite anterior terminou alta.
       </p>
+
+      <h3>Todos juntos</h3>
+      <img src="../figuras/comparativo_erros.png" alt="Erro de cada método na prova e na competição">
+      <p class="legenda">
+        Cinza: erro na prova (20 dias úteis). Azul: erro nos 3 dias da competição. Quanto menor a barra, melhor.
+      </p>
+
       <table>
         <thead>
           <tr><th>Método</th><th>Prova (W)</th><th>Dia 1</th><th>Dia 2</th><th>Dia 3</th><th>Média 1–3 (W)</th><th>Tempo por dia</th></tr>
