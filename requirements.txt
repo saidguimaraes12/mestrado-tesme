@@ -5,3 +5,6 @@ scipy
 cvxpy
 openpyxl
 ipykernel
+scikit-learn
+lightgbm
+timestral @ git+https://github.com/mistralai/timestral.git

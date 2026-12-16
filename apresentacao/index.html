@@ -15,6 +15,7 @@
     <button class="aba ativa" data-alvo="q5">Questão 5</button>
     <button class="aba" data-alvo="q6">Questão 6</button>
     <button class="aba" data-alvo="comp">Competição</button>
+    <button class="aba" data-alvo="cmp">Comparativo</button>
   </nav>
 
     <section class="painel" id="q5">
@@ -319,6 +320,124 @@
       <li>Num prédio de escritórios, a hora do dia e o dia da semana explicam quase tudo.</li>
       <li>O método foi escolhido pela prova, antes de ver o gabarito, como numa competição de verdade.</li>
       <li>Imprevistos, como um equipamento esquecido ligado, nenhum método baseado no histórico consegue prever.</li>
+    </ul>
+  </section>
+  <section class="painel" id="cmp" hidden>
+    <h2>Comparativo: o mesmo desafio com os métodos vistos em aula</h2>
+
+    <nav class="subabas">
+      <button class="aba ativa" data-alvo="cmp1">1. O que mudou</button>
+      <button class="aba" data-alvo="cmp2">2. Métodos</button>
+      <button class="aba" data-alvo="cmp3">3. Resultado</button>
+      <button class="aba" data-alvo="cmp4">4. É de verdade?</button>
+    </nav>
+
+    <!-- 1. O que mudou -->
+    <div id="cmp1">
+      <p>
+        Mesmo desafio da aba <strong>Competição</strong>: mesmos dados, mesma prova "andando no tempo"
+        (20 dias úteis) e mesmos 3 dias de gabarito. Muda só <strong>quem faz a previsão</strong>.
+        Cada referência mostrada em aula virou um método:
+      </p>
+      <table>
+        <thead>
+          <tr><th>Referência</th><th>O que é</th><th>Como entrou no trabalho</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ONS prevcarga</td><td>Ferramenta do ONS que prevê a carga do sistema brasileiro</td><td>LightGBM e a ideia de combinar modelos</td></tr>
+          <tr><td>ML_ERCOT</td><td>Machine learning com clima e horário (Texas)</td><td>A "ficha" de informações de cada hora</td></tr>
+          <tr><td>energy-analytics</td><td>Aulas de Rafał Weron sobre previsão em energia</td><td>Ridge, média de previsões e teste de Diebold-Mariano</td></tr>
+          <tr><td>Mistral Timestral</td><td>Modelo pré-treinado em milhões de séries temporais</td><td>Usado direto, sem treinar no prédio (zero-shot)</td></tr>
+          <tr><td>BaseNILM</td><td>Separa o consumo por aparelho (desagregação)</td><td>Não usado: não faz previsão do futuro</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 2. Métodos -->
+    <div id="cmp2" hidden>
+      <h3>Seis formas de prever</h3>
+      <div class="metodos">
+        <div class="metodo">
+          <h4>1. Perfil médio</h4>
+          <p>O vencedor do trabalho anterior: média de cada hora nos últimos 5 dias úteis.</p>
+        </div>
+        <div class="metodo">
+          <h4>2. Ridge</h4>
+          <p>Regressão "letra × coisa" com multa, usando a ficha de cada hora: hora, temperatura, perfil médio e consumo do último dia útil.</p>
+        </div>
+        <div class="metodo">
+          <h4>3. LightGBM</h4>
+          <p>Mesma ficha, mas aprende com centenas de árvores de perguntas ("é depois das 9h?"), cada uma corrigindo a anterior.</p>
+        </div>
+        <div class="metodo">
+          <h4>4. Timestral puro</h4>
+          <p>Recebe só o histórico de consumo e prevê as 24 horas, sem nunca ter visto o prédio.</p>
+        </div>
+        <div class="metodo">
+          <h4>5. Timestral com dicas</h4>
+          <p>O mesmo, recebendo também o que já se sabe do dia seguinte: previsão do tempo e se é dia útil.</p>
+        </div>
+        <div class="metodo">
+          <h4>6. Média dos 5</h4>
+          <p>Tira a média das cinco previsões, hora a hora. Os erros de um compensam os de outro.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Resultado -->
+    <div id="cmp3" hidden>
+      <img src="../figuras/comparativo_real_vs_previsto.png" alt="Real versus previsto: perfil, Timestral e média">
+      <p class="legenda">
+        Linha preta: o que aconteceu. Na madrugada do dia 2, o equipamento esquecido ligado deixou o consumo
+        alto. O perfil (azul) não percebeu; o Timestral (laranja) <strong>percebeu sozinho</strong>, porque
+        lê a série "colada" e viu que a noite anterior terminou alta.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Método</th><th>Prova (W)</th><th>Dia 1</th><th>Dia 2</th><th>Dia 3</th><th>Média 1–3 (W)</th><th>Tempo por dia</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Perfil médio</td><td>716</td><td>1.282</td><td>1.280</td><td>629</td><td>1.064</td><td>0,1 ms</td></tr>
+          <tr><td>2. Ridge</td><td>747</td><td>1.487</td><td>1.132</td><td>764</td><td>1.128</td><td>32 ms</td></tr>
+          <tr><td>3. LightGBM</td><td>769</td><td>1.303</td><td>1.106</td><td>781</td><td>1.063</td><td>80 ms</td></tr>
+          <tr><td>4. Timestral puro</td><td>684</td><td>1.356</td><td>1.076</td><td>836</td><td>1.090</td><td>0,3 s</td></tr>
+          <tr><td>5. Timestral com dicas</td><td>675</td><td>1.685</td><td>1.058</td><td>724</td><td>1.156</td><td>1,9 s</td></tr>
+          <tr class="melhor"><td>6. Média dos 5</td><td>668</td><td>1.403</td><td>1.055</td><td>623</td><td>1.027</td><td>2,4 s</td></tr>
+        </tbody>
+      </table>
+      <p class="legenda">
+        Erro em RMSE (W). A média foi a melhor na prova e nos 3 dias. O preço é o tempo:
+        roda os 5 modelos, mas 2,4 segundos ainda é nada para uma previsão feita uma vez por dia.
+      </p>
+    </div>
+
+    <!-- 4. É de verdade? -->
+    <div id="cmp4" hidden>
+      <p>
+        Diferenças pequenas podem ser sorte. O <strong>teste de Diebold-Mariano</strong> compara dois métodos
+        dia a dia (23 dias: 20 da prova + 3 da competição). Se um ganha quase sempre, a diferença é real.
+        O <strong>p</strong> é a chance de ter sido sorte: abaixo de 5%, consideramos real.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Comparado com o perfil médio</th><th>p</th><th>Conclusão</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2. Ridge</td><td>0,843</td><td>Pode ser sorte</td></tr>
+          <tr><td>3. LightGBM</td><td>0,954</td><td>Pior que o perfil, de verdade</td></tr>
+          <tr><td>4. Timestral puro</td><td>0,431</td><td>Pode ser sorte</td></tr>
+          <tr><td>5. Timestral com dicas</td><td>0,577</td><td>Pode ser sorte</td></tr>
+          <tr class="melhor"><td>6. Média dos 5</td><td>0,020</td><td>Melhor que o perfil, de verdade</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Conclusões</h3>
+    <ul>
+      <li>Nenhum modelo sozinho, nem os mais sofisticados, venceu o perfil médio com segurança.</li>
+      <li>A combinação deles venceu, e o teste estatístico confirma que não foi sorte.</li>
+      <li>O Timestral, sem treino nenhum no prédio, ficou entre os melhores e captou sozinho um imprevisto.</li>
+      <li>Na régua do tempo, o simples continua imbatível: 0,1 ms contra 2,4 s.</li>
     </ul>
   </section>
 </body>
